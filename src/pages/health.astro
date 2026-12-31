@@ -1,0 +1,560 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { formatDate } from '../lib/posts'
+import { getSeriesBySlug } from '../lib/series'
+
+const series = await getSeriesBySlug('health')
+
+if (!series) {
+  throw new Error('Series "健康" is empty')
+}
+
+const { def, chapters } = series
+const firstChapter = chapters[0]
+const totalMinutes = chapters.reduce((sum, chapter) => sum + chapter.minutes, 0)
+const pad = (value: number) => String(value).padStart(2, '0')
+
+const deskStats = [
+  { value: '5.89', unit: '亿', label: '全球 20–79 岁糖尿病患者（2024）', source: 'IDF Diabetes Atlas 第 11 版' },
+  { value: '11.9', unit: '%', label: '中国成人糖尿病患病率（2018–2019，WHO 标准）', source: '中国糖尿病防治指南（2024 版）' },
+  { value: '58', unit: '%', label: '结构化生活方式干预降低糖尿病前期发病风险', source: 'DPP 2002；芬兰 DPS 2001' },
+  { value: '86', unit: '%', label: '1 年内减重 ≥ 15 kg 者的 1 年缓解率', source: 'DiRECT 2018' },
+]
+
+const numbers = [
+  { value: '589', unit: '百万', title: '全球糖尿病患者', desc: '2024 年 20–79 岁成人；其中约 2.52 亿尚未确诊。预计 2050 年达到 8.53 亿。', source: 'IDF Diabetes Atlas, 11th ed., 2025' },
+  { value: '63.3', unit: '%', title: '中国未诊断比例', desc: '2018–2019 年流调中，尚未被诊断的糖尿病患者比例；知晓率仅 36.7%。', source: '中国糖尿病防治指南（2024 版）' },
+  { value: '3.96', unit: '年', title: '大庆研究推迟发病', desc: '6 年生活方式干预使糖耐量受损人群的糖尿病发病中位推迟 3.96 年，30 年后全因死亡风险仍低 26%。', source: 'Gong 等, Lancet Diabetes Endocrinol 2019' },
+  { value: '21', unit: '%', title: 'HbA1c 每降 1%', desc: '糖尿病相关死亡下降 21%，心肌梗死下降 14%，微血管并发症下降 37%。', source: 'UKPDS 35, BMJ 2000' },
+  { value: '4.5', unit: '倍', title: '体能最差的死亡风险', desc: '糖尿病男性中心肺适能最低四分位者的全因死亡风险，是最高四分位的 4.5 倍。', source: 'Church 等, Diabetes Care 2004' },
+  { value: '70', unit: '%+', title: '目标范围内时间', desc: '使用 CGM 时，多数成人推荐的葡萄糖目标范围内时间（3.9–10.0 mmol/L）应超过 70%。', source: 'ADA Standards of Care 2026' },
+]
+
+const evidenceNotes = [
+  {
+    title: '我们优先看什么',
+    body: '指南原文、随机对照试验、系统综述与大型队列研究。数字尽量给出样本量、效应量或置信区间；观察性研究只写"相关"，不写成因果。',
+  },
+  {
+    title: '这个专题不是什么',
+    body: '不是处方，不是替代面诊的"自助诊断工具"，也不是对任何药品、保健品或疗法的推荐。工具箱里的计算器只做换算和计划参考，不做诊断。',
+  },
+  {
+    title: '如何更新',
+    body: '指南与试验证据会更新。文章会在文末列出参考文献与 DOI；发现事实错误或过时表述，欢迎通过关于页的联系方式指出。',
+  },
+]
+---
+
+<BaseLayout
+  title="代谢健康：运动与健康相互促进"
+  description="围绕 2 型糖尿病的原因、发展与治疗，以及运动与健康如何相互促进的五篇循证长文专题，附 HbA1c 换算与每周运动处方工具。"
+  canonicalPath="/health"
+  mainClass="page-health"
+>
+  <section class="health-hero wrap">
+    <p class="eyebrow">专题 · {def.name} · 运动与健康</p>
+    <h1 class="health-hero__title">
+      运动与健康，<br />是一条双向的路。
+    </h1>
+
+    <div class="health-hero__foot">
+      <div class="health-hero__intro">
+        <p class="health-hero__lead">
+          从胰岛素抵抗到确诊，从降糖药到缓解，再到"动起来"如何反过来重塑身体——
+          这个专题用 {chapters.length} 篇长文，把 2 型糖尿病的原因、发展、治疗，以及运动与健康相互促进的回路，一次讲清楚。
+        </p>
+        <p class="health-hero__meta">
+          {chapters.length} 篇长文 · 约 {totalMinutes} 分钟 · 循证整理 · 更新于 2026 年 12 月
+        </p>
+        <div class="health-hero__cta">
+          <a class="btn btn--primary" href={firstChapter.href}>
+            从第一篇读起
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+          <a class="btn btn--ghost" href="#toolkit">健康工具箱</a>
+        </div>
+      </div>
+
+      <dl class="health-hero__stats">
+        {deskStats.map((stat) => (
+          <div class="health-stat">
+            <dt>
+              <b>{stat.value}</b>
+              <span>{stat.unit}</span>
+            </dt>
+            <dd>
+              <span class="health-stat__label">{stat.label}</span>
+              <span class="health-stat__source">{stat.source}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="path">
+    <header class="sec__head">
+      <div>
+        <p class="eyebrow">Reading Path · 阅读路径</p>
+        <h2 class="sec__title">五篇，一条完整的路。</h2>
+      </div>
+    </header>
+
+    <ol class="path">
+      {chapters.map((chapter, i) => (
+        <li>
+          <a class="path__item" href={chapter.href}>
+            <span class="path__num" aria-hidden="true">{pad(i + 1)}</span>
+            <span class="path__body">
+              <span class="path__part">{chapter.part}</span>
+              <span class="path__title">{chapter.post.data.title}</span>
+              <span class="path__summary">{chapter.post.data.summary}</span>
+              <span class="path__meta">
+                {chapter.minutes} 分钟 · {formatDate(chapter.post.data.publishedAt)}
+              </span>
+            </span>
+            <span class="path__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="band health-diagram" id="diagram">
+    <div class="band__inner wrap health-diagram__inner">
+      <div>
+        <p class="band__label">Diagram · 一张图</p>
+        <h2 class="band__title">2 型糖尿病，<br />是怎么一步步发生的。</h2>
+        <p class="band__text">
+          典型的路径是：胰岛素抵抗在先，β 细胞代偿在后，血糖超标是最后一步。
+          越靠左，生活方式干预的回报越高；越靠右，越需要药物、并发症筛查与综合管理的合力。
+        </p>
+      </div>
+
+      <div class="health-diagram__canvas">
+        <div class="nh-scroll" tabindex="0" role="region" aria-label="2 型糖尿病自然史示意图，可左右滑动">
+          <svg class="nh-svg" viewBox="0 0 1080 360" role="img" aria-labelledby="nh-title nh-desc">
+            <title id="nh-title">2 型糖尿病的自然史</title>
+            <desc id="nh-desc">从胰岛素抵抗、糖尿病前期、确诊 2 型糖尿病到并发症风险四个阶段；β 细胞功能随阶段逐步下降，血糖逐步上升。</desc>
+
+            <!-- stage rules -->
+            <g stroke="var(--band-rule)" stroke-width="1">
+              <line x1="70" y1="30" x2="70" y2="300" />
+              <line x1="320" y1="30" x2="320" y2="300" />
+              <line x1="570" y1="30" x2="570" y2="300" />
+              <line x1="820" y1="30" x2="820" y2="300" />
+              <line x1="1040" y1="30" x2="1040" y2="300" />
+            </g>
+
+            <!-- beta-cell function curve (declining) -->
+            <path
+              d="M70 62 C 220 68, 330 86, 470 112 S 760 158, 1040 176"
+              fill="none"
+              stroke="var(--red)"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <text x="84" y="42" fill="var(--red)" font-family="var(--mono)" font-size="13">β 细胞功能：逐渐失代偿</text>
+
+            <!-- blood glucose curve (rising) -->
+            <path
+              d="M70 160 C 220 160, 330 158, 470 150 S 760 108, 1040 62"
+              fill="none"
+              stroke="var(--band-ink)"
+              stroke-width="2"
+              stroke-dasharray="6 6"
+              stroke-linecap="round"
+              opacity="0.85"
+            />
+            <text x="1040" y="42" text-anchor="end" fill="var(--band-ink)" font-family="var(--mono)" font-size="13">血糖：越过诊断线</text>
+
+            <!-- stage labels -->
+            <g font-family="var(--serif)" fill="var(--band-ink)">
+              <text x="86" y="206" font-family="var(--mono)" font-size="12" fill="var(--band-3)">01</text>
+              <text x="86" y="232" font-size="19" font-weight="700">胰岛素抵抗</text>
+              <text x="86" y="256" font-size="12.5" fill="var(--band-2)" font-family="var(--sans)">肌肉 / 肝脏 / 脂肪变迟钝</text>
+
+              <text x="336" y="206" font-family="var(--mono)" font-size="12" fill="var(--band-3)">02</text>
+              <text x="336" y="232" font-size="19" font-weight="700">糖尿病前期</text>
+              <text x="336" y="256" font-size="12.5" fill="var(--band-2)" font-family="var(--sans)">β 细胞加班，血糖开始越线</text>
+
+              <text x="586" y="206" font-family="var(--mono)" font-size="12" fill="var(--band-3)">03</text>
+              <text x="586" y="232" font-size="19" font-weight="700">确诊 2 型糖尿病</text>
+              <text x="586" y="256" font-size="12.5" fill="var(--band-2)" font-family="var(--sans)">代偿失败，糖毒性形成</text>
+
+              <text x="836" y="206" font-family="var(--mono)" font-size="12" fill="var(--band-3)">04</text>
+              <text x="836" y="232" font-size="19" font-weight="700">并发症风险</text>
+              <text x="836" y="256" font-size="12.5" fill="var(--band-2)" font-family="var(--sans)">微血管 / 心血管 / 肾脏</text>
+            </g>
+
+            <!-- intervention bands -->
+            <g font-family="var(--mono)" font-size="11.5">
+              <rect x="70" y="318" width="500" height="26" fill="var(--red)" />
+              <text x="82" y="335" fill="var(--red-ink)">生活方式干预回报最高的窗口</text>
+              <rect x="570" y="318" width="470" height="26" fill="none" stroke="var(--band-rule)" stroke-width="1" />
+              <text x="582" y="335" fill="var(--band-2)">药物 + 体重管理 + 运动 + 定期并发症筛查</text>
+            </g>
+          </svg>
+        </div>
+        <p class="nh-hint">← 左右滑动查看完整时间线 →</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="numbers">
+    <header class="sec__head">
+      <div>
+        <p class="eyebrow">By the Numbers · 关键数字</p>
+        <h2 class="sec__title">几个值得记住的数字。</h2>
+      </div>
+    </header>
+
+    <div class="num-grid">
+      {numbers.map((item) => (
+        <article class="num-card">
+          <p class="num-card__value">
+            <b>{item.value}</b>
+            <span>{item.unit}</span>
+          </p>
+          <h3 class="num-card__title">{item.title}</h3>
+          <p class="num-card__desc">{item.desc}</p>
+          <p class="num-card__source">{item.source}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec sec--ruled wrap" id="toolkit">
+    <header class="sec__head">
+      <div>
+        <p class="eyebrow">Toolkit · 健康工具箱</p>
+        <h2 class="sec__title">把文章里的数字，变成你能用的东西。</h2>
+      </div>
+    </header>
+
+    <div class="toolkit">
+      <article class="tool" data-a1c-tool>
+        <header class="tool__head">
+          <p class="tool__label tool__label--blue">Tool 01 · 换算</p>
+          <h3 class="tool__title">HbA1c ↔ 平均血糖</h3>
+          <p class="tool__desc">
+            糖化血红蛋白反映近 2–3 个月的平均血糖。按 ADAG 研究的公式，两者可以互相换算——注意它给的是"平均"，不是某一次指尖血的读数。
+          </p>
+        </header>
+
+        <div class="tool__body">
+          <div class="a1c-input">
+            <label class="tool__field-label" for="a1c-number">HbA1c</label>
+            <div class="a1c-input__row">
+              <input id="a1c-range" type="range" min="4" max="14" step="0.1" value="6.5" aria-label="HbA1c 滑块" />
+              <div class="a1c-input__num">
+                <input id="a1c-number" type="number" min="4" max="14" step="0.1" value="6.5" inputmode="decimal" aria-label="HbA1c 数值" />
+                <span>%</span>
+              </div>
+            </div>
+
+            <div class="a1c-scale" aria-hidden="true">
+              <div class="a1c-scale__track">
+                <span class="a1c-scale__zone a1c-scale__zone--normal"></span>
+                <span class="a1c-scale__zone a1c-scale__zone--pre"></span>
+                <span class="a1c-scale__zone a1c-scale__zone--diabetes"></span>
+                <span class="a1c-scale__marker" data-a1c-marker></span>
+              </div>
+              <div class="a1c-scale__ticks">
+                <span>4.0</span>
+                <span>5.7</span>
+                <span>6.5</span>
+                <span>14.0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="a1c-output">
+            <p class="a1c-output__label">估算平均血糖（eAG）</p>
+            <p class="a1c-output__value">
+              <b data-a1c-mmol>7.8</b>
+              <span>mmol/L</span>
+            </p>
+            <p class="a1c-output__value a1c-output__value--small">
+              <b data-a1c-mgdl>140</b>
+              <span>mg/dL</span>
+            </p>
+            <p class="a1c-output__badge" data-a1c-badge>糖尿病范围（≥ 6.5%）</p>
+          </div>
+        </div>
+
+        <p class="tool__note">
+          公式：eAG（mg/dL） = 28.7 × HbA1c − 46.7（Nathan 等，Diabetes Care 2008）。分类口径：&lt; 5.7% 正常范围，5.7%–6.4% 糖尿病前期范围，≥ 6.5% 糖尿病范围（ADA）。
+          <strong>HbA1c 不能单独用于诊断</strong>，贫血、血红蛋白病、妊娠、近期输血或透析等情况会让结果失真，请以医生解读为准。已确诊者多数成人的控制目标是 &lt; 7.0%，但应个体化。
+        </p>
+      </article>
+
+      <article class="tool" data-plan-tool>
+        <header class="tool__head">
+          <p class="tool__label tool__label--red">Tool 02 · 计划</p>
+          <h3 class="tool__title">每周运动处方生成器</h3>
+          <p class="tool__desc">
+            按你现在的活动水平和每周能投入的时间，生成一周可执行的计划。依据 ADA 2026 标准与《中国 2 型糖尿病运动治疗指南（2024 版）》的底线建议。
+          </p>
+        </header>
+
+        <div class="tool__body tool__body--stack">
+          <div class="plan-control" role="group" aria-label="选择当前活动水平">
+            <span class="tool__field-label">我现在的状态</span>
+            <div class="plan-control__options">
+              <button type="button" class="plan-opt is-active" data-plan-level="starter" aria-pressed="true">久坐 / 刚开始</button>
+              <button type="button" class="plan-opt" data-plan-level="steady" aria-pressed="false">偶尔运动</button>
+              <button type="button" class="plan-opt" data-plan-level="regular" aria-pressed="false">规律运动</button>
+            </div>
+          </div>
+
+          <div class="plan-output" data-plan-output aria-live="polite"></div>
+
+          <div class="plan-actions">
+            <button type="button" class="plan-copy" data-plan-copy>复制这份计划</button>
+            <span class="plan-actions__hint" data-plan-copy-hint>纯文本，方便存进备忘录</span>
+          </div>
+        </div>
+
+        <p class="tool__note">
+          <strong>安全边界</strong>：这是通用模板，不是个体化处方。已确诊糖尿病，合并心血管病、视网膜病变、周围神经病变、肾脏病，或正在使用胰岛素、磺脲类药物的人，开始前请先与医生核对运动剂量、时机与低血糖处理。运动中出现胸痛、气短、头晕、意识改变或无法纠正的低血糖，请立即停止并就医。
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec sec--ruled wrap" id="evidence">
+    <header class="sec__head">
+      <div>
+        <p class="eyebrow">Evidence · 证据与边界</p>
+        <h2 class="sec__title">克制，是健康写作的一部分。</h2>
+      </div>
+    </header>
+
+    <div class="ev-grid">
+      {evidenceNotes.map((note, i) => (
+        <article class="ev-card">
+          <span class="ev-card__num" aria-hidden="true">{pad(i + 1)}</span>
+          <h3>{note.title}</h3>
+          <p>{note.body}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="health-disclaimer">
+      <p>
+        <strong>免责声明</strong>：本专题所有内容仅用于健康科普与证据整理，不构成医疗建议、诊断或治疗意见，也不能替代执业医师的面诊。
+        任何血糖异常、用药调整、停药或运动计划变更，都请咨询你的内分泌科医生或全科医生。
+      </p>
+      <a class="sec__link" href={firstChapter.href}>从第一篇开始读 →</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // ---------- HbA1c ↔ eAG converter ----------
+  const a1cTool = document.querySelector<HTMLElement>('[data-a1c-tool]')
+
+  if (a1cTool) {
+    const range = a1cTool.querySelector<HTMLInputElement>('#a1c-range')
+    const number = a1cTool.querySelector<HTMLInputElement>('#a1c-number')
+    const mmol = a1cTool.querySelector<HTMLElement>('[data-a1c-mmol]')
+    const mgdl = a1cTool.querySelector<HTMLElement>('[data-a1c-mgdl]')
+    const badge = a1cTool.querySelector<HTMLElement>('[data-a1c-badge]')
+    const marker = a1cTool.querySelector<HTMLElement>('[data-a1c-marker]')
+
+    const paint = (raw: number) => {
+      const a1c = Math.min(14, Math.max(4, raw))
+      const mg = 28.7 * a1c - 46.7
+      const mm = mg / 18.0182
+
+      if (mmol) mmol.textContent = mm.toFixed(1)
+      if (mgdl) mgdl.textContent = String(Math.round(mg))
+      if (marker) marker.style.left = `${((a1c - 4) / 10) * 100}%`
+
+      if (badge) {
+        if (a1c < 5.7) {
+          badge.textContent = '正常范围（< 5.7%）'
+          badge.dataset.zone = 'normal'
+        } else if (a1c < 6.5) {
+          badge.textContent = '糖尿病前期范围（5.7%–6.4%）'
+          badge.dataset.zone = 'pre'
+        } else {
+          badge.textContent = '糖尿病范围（≥ 6.5%）'
+          badge.dataset.zone = 'diabetes'
+        }
+      }
+    }
+
+    const sync = (value: number) => {
+      paint(value)
+    }
+
+    range?.addEventListener('input', () => {
+      const value = Number(range.value)
+      if (number) number.value = value.toFixed(1)
+      sync(value)
+    })
+
+    number?.addEventListener('input', () => {
+      const value = Number(number.value)
+      if (!Number.isFinite(value)) return
+      if (range) range.value = String(Math.min(14, Math.max(4, value)))
+      sync(value)
+    })
+
+    number?.addEventListener('blur', () => {
+      const value = Math.min(14, Math.max(4, Number(number.value) || 6.5))
+      number.value = value.toFixed(1)
+      if (range) range.value = String(value)
+      sync(value)
+    })
+
+    paint(Number(number?.value ?? 6.5))
+  }
+
+  // ---------- Weekly plan generator ----------
+  type PlanDay = { day: string; kind: 'aerobic' | 'strength' | 'rest' | 'mixed'; text: string }
+  type Plan = { title: string; goal: string; minutes: string; days: PlanDay[]; daily: string[] }
+
+  const plans: Record<string, Plan> = {
+    starter: {
+      title: '起步版 · 先把循环转起来',
+      goal: '目标：从"不动"到"每周动几次"，不追求强度，只建立节奏。',
+      minutes: '约 90 分钟有氧 + 2 次短抗阻',
+      days: [
+        { day: '周一', kind: 'aerobic', text: '快走 20 分钟（能说话、不能唱歌的配速）' },
+        { day: '周二', kind: 'strength', text: '自重抗阻 12 分钟：坐姿起身 2 组、靠墙俯卧撑 2 组、提踵 2 组' },
+        { day: '周三', kind: 'rest', text: '轻松散步 10–15 分钟；三餐后各走 5–10 分钟' },
+        { day: '周四', kind: 'strength', text: '自重抗阻 12 分钟：臀桥 2 组、弹力带划船 2 组、靠墙静蹲 2 组' },
+        { day: '周五', kind: 'aerobic', text: '快走 20 分钟' },
+        { day: '周六', kind: 'aerobic', text: '轻松活动 30 分钟：散步、骑车、游泳或爬楼' },
+        { day: '周日', kind: 'rest', text: '休息，或 10 分钟拉伸与轻松散步' },
+      ],
+      daily: ['每坐 30–60 分钟起身活动 3 分钟', '三餐后各走 5–10 分钟'],
+    },
+    steady: {
+      title: '达标版 · 达到指南的底线',
+      goal: '目标：每周 ≥ 150 分钟中等强度有氧 + 2 次抗阻训练 + 日常打断久坐。',
+      minutes: '约 150–180 分钟有氧 + 2 次抗阻',
+      days: [
+        { day: '周一', kind: 'aerobic', text: '快走 / 骑车 30 分钟' },
+        { day: '周二', kind: 'strength', text: '抗阻训练 25 分钟：下肢（深蹲、臀桥、提踵）+ 上肢（俯卧撑、弹力带划船）+ 核心' },
+        { day: '周三', kind: 'aerobic', text: '快走 / 游泳 / 爬楼 30 分钟' },
+        { day: '周四', kind: 'strength', text: '抗阻训练 25 分钟：与周二交替动作，或增加一组' },
+        { day: '周五', kind: 'aerobic', text: '快走 / 骑车 30 分钟' },
+        { day: '周六', kind: 'aerobic', text: '较长时长的轻松活动 45–60 分钟：徒步、骑行、球类、游泳' },
+        { day: '周日', kind: 'rest', text: '休息，或 20 分钟轻松散步与拉伸' },
+      ],
+      daily: ['每坐 30 分钟起身活动 3 分钟', '三餐后各走 10 分钟（比一天集中走一次更能削峰）'],
+    },
+    regular: {
+      title: '进阶版 · 多样化与体能提升',
+      goal: '目标：每周 200–300 分钟中高强度活动，加入间歇与柔韧平衡训练。',
+      minutes: '约 200–240 分钟有氧 + 2–3 次抗阻',
+      days: [
+        { day: '周一', kind: 'aerobic', text: '中等强度有氧 40 分钟，或 25 分钟间歇（快走 3 分钟 + 慢走 1 分钟 × 6）' },
+        { day: '周二', kind: 'strength', text: '抗阻训练 30 分钟：上肢与核心为主，逐步加负重' },
+        { day: '周三', kind: 'aerobic', text: '中等强度有氧 40 分钟：骑车、游泳或快走' },
+        { day: '周四', kind: 'strength', text: '抗阻训练 30 分钟：下肢为主（深蹲、单腿站立、提踵、臀桥）' },
+        { day: '周五', kind: 'aerobic', text: '中等强度有氧 40 分钟，可穿插 2–3 段较高强度' },
+        { day: '周六', kind: 'mixed', text: '低强度长时活动 60 分钟 + 柔韧 / 平衡 15 分钟（太极、瑜伽）' },
+        { day: '周日', kind: 'rest', text: '休息、拉伸或 20 分钟轻松散步' },
+      ],
+      daily: ['每坐 30 分钟起身活动 3 分钟', '餐后散步 10 分钟；每周至少 3 天有有氧活动，避免连续两天不动'],
+    },
+  }
+
+  const kindLabels: Record<PlanDay['kind'], string> = {
+    aerobic: '有氧',
+    strength: '抗阻',
+    rest: '恢复',
+    mixed: '综合',
+  }
+
+  const planTool = document.querySelector<HTMLElement>('[data-plan-tool]')
+
+  if (planTool) {
+    const output = planTool.querySelector<HTMLElement>('[data-plan-output]')
+    const buttons = [...planTool.querySelectorAll<HTMLButtonElement>('[data-plan-level]')]
+    const copyButton = planTool.querySelector<HTMLButtonElement>('[data-plan-copy]')
+    const copyHint = planTool.querySelector<HTMLElement>('[data-plan-copy-hint]')
+    let currentKey = 'starter'
+
+    const render = (key: string) => {
+      const plan = plans[key]
+      if (!plan || !output) return
+      currentKey = key
+
+      output.innerHTML = `
+        <div class="plan-summary">
+          <p class="plan-summary__title">${plan.title}</p>
+          <p class="plan-summary__goal">${plan.goal}</p>
+          <p class="plan-summary__minutes">${plan.minutes}</p>
+        </div>
+        <ul class="plan-days">
+          ${plan.days
+            .map(
+              (day) => `
+            <li class="plan-day" data-kind="${day.kind}">
+              <span class="plan-day__name">${day.day}</span>
+              <span class="plan-day__kind">${kindLabels[day.kind]}</span>
+              <span class="plan-day__text">${day.text}</span>
+            </li>`,
+            )
+            .join('')}
+        </ul>
+        <ul class="plan-daily">
+          ${plan.daily.map((item) => `<li>${item}</li>`).join('')}
+        </ul>
+      `
+      if (copyHint) copyHint.textContent = '纯文本，方便存进备忘录'
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        buttons.forEach((entry) => {
+          const active = entry === button
+          entry.classList.toggle('is-active', active)
+          entry.setAttribute('aria-pressed', String(active))
+        })
+        render(button.dataset.planLevel || 'starter')
+      })
+    })
+
+    copyButton?.addEventListener('click', async () => {
+      const plan = plans[currentKey]
+      if (!plan) return
+      const text = [
+        `每周运动计划（${plan.title}）`,
+        plan.goal,
+        plan.minutes,
+        '',
+        ...plan.days.map((day) => `${day.day}｜${kindLabels[day.kind]}｜${day.text}`),
+        '',
+        '每日习惯：',
+        ...plan.daily.map((item) => `· ${item}`),
+        '',
+        '说明：通用模板，不替代医生给出的个体化运动处方。',
+      ].join('\n')
+
+      let ok = false
+      try {
+        await navigator.clipboard.writeText(text)
+        ok = true
+      } catch {
+        ok = false
+      }
+
+      if (copyButton) copyButton.textContent = ok ? '已复制' : '复制失败'
+      if (copyHint) copyHint.textContent = ok ? '已复制到剪贴板' : '当前浏览器不支持自动复制，请手动选择文字'
+      window.setTimeout(() => {
+        if (copyButton) copyButton.textContent = '复制这份计划'
+        if (copyHint) copyHint.textContent = '纯文本，方便存进备忘录'
+      }, 1800)
+    })
+
+    render('starter')
+  }
+</script>

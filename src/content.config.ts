@@ -15,6 +15,10 @@ const posts = defineCollection({
     track: z.enum(['engineering', 'thinking', 'philosophy', 'psychology', 'health', 'work', 'games']),
     topic: z.string().optional(),
     series: z.string().optional(),
+    // Reading order inside a series; posts without it fall back to date order.
+    seriesOrder: z.number().optional(),
+    // "先看结论" — a short list of takeaways rendered above the article body.
+    keyPoints: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),

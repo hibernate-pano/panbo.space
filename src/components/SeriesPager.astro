@@ -1,0 +1,45 @@
+---
+import type { SeriesChapter, SeriesDef } from '../lib/series'
+
+type Props = {
+  def: SeriesDef
+  chapters: SeriesChapter[]
+  index: number
+}
+
+const { def, chapters, index } = Astro.props as Props
+const prev = index > 0 ? chapters[index - 1] : null
+const next = index < chapters.length - 1 ? chapters[index + 1] : null
+---
+
+<nav class="series-pager" aria-label={`专题 ${def.name} 章节导航`}>
+  <header class="series-pager__head">
+    <p class="series-pager__eyebrow">专题 · {def.name}</p>
+    <a class="series-pager__home" href={def.href}>查看专题全部 {chapters.length} 篇 →</a>
+  </header>
+
+  <div class="series-pager__links">
+    {prev ? (
+      <a class="series-pager__card series-pager__card--prev" href={prev.href}>
+        <span class="series-pager__dir">← 上一篇 · {prev.part}</span>
+        <strong>{prev.post.data.title}</strong>
+      </a>
+    ) : (
+      <a class="series-pager__card series-pager__card--prev" href={def.href}>
+        <span class="series-pager__dir">← 专题首页</span>
+        <strong>从导览开始读</strong>
+      </a>
+    )}
+    {next ? (
+      <a class="series-pager__card series-pager__card--next" href={next.href}>
+        <span class="series-pager__dir">下一篇 · {next.part} →</span>
+        <strong>{next.post.data.title}</strong>
+      </a>
+    ) : (
+      <a class="series-pager__card series-pager__card--next" href={def.href}>
+        <span class="series-pager__dir">专题首页 →</span>
+        <strong>回到专题导览</strong>
+      </a>
+    )}
+  </div>
+</nav>

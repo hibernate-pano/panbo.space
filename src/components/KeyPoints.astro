@@ -1,0 +1,25 @@
+---
+type Props = {
+  points: string[]
+}
+
+const { points } = Astro.props as Props
+const pad = (value: number) => String(value).padStart(2, '0')
+---
+
+{points.length > 0 && (
+  <section class="keypoints" aria-label="先看结论">
+    <header class="keypoints__head">
+      <p class="keypoints__label">先看结论</p>
+      <span class="keypoints__count">{pad(points.length)} 条要点</span>
+    </header>
+    <ol class="keypoints__list">
+      {points.map((point, index) => (
+        <li>
+          <span class="keypoints__num" aria-hidden="true">{pad(index + 1)}</span>
+          <p>{point}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

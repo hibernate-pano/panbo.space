@@ -111,28 +111,106 @@
       if (!api || currentToken !== searchToken) return
 
       status.textContent = '正在处理结果…'
-      const search = await api.search(query)
+
+      // Pagefind's zh-cn index splits unsegmented Chinese text differently
+      // from how queries are split, so a compound term like「糖尿病」can miss
+      // the articles that are full of it. For queries containing Han
+      // characters we fan out over two-character shards, merge the
+      // candidates, then keep only pages whose text contains every term.
+      const hasCjk = /[\u3400-\u9fff]/.test(query)
+      let items = []
+      let total = 0
+      let highlightTerm = ''
+
+      if (hasCjk) {
+        const terms = query.split(/\s+/).filter(Boolean)
+        const normalizedTerms = terms.map((term) => term.replace(/\s+/g, '').toLowerCase())
+        const candidates = new Map()
+
+        const collect = async (q, weight, limit) => {
+          const res = await api.search(q).catch(() => null)
+          if (!res) return
+          for (const [i, result] of res.results.slice(0, limit).entries()) {
+            try {
+              const data = await result.data()
+              if (!data) continue
+              const key = String(data.url).replace(/\/+$/, '')
+              const prev = candidates.get(key)
+              const score = (prev?.score ?? 0) + weight * (limit - i)
+              if (!prev || score > prev.score) {
+                candidates.set(key, { data, score })
+              }
+            } catch {}
+          }
+        }
+
+        await collect(query, 3, 16)
+        for (const term of terms) {
+          await collect(term, 2, 16)
+          for (const chunk of term.match(/[\u3400-\u9fff]+/g) || []) {
+            if (chunk.length < 3) continue
+            const grams = new Set()
+            for (let i = 0; i < chunk.length - 1; i += 1) grams.add(chunk.slice(i, i + 2))
+            for (const gram of grams) await collect(gram, 1, 12)
+          }
+        }
+        if (currentToken !== searchToken) return
+
+        const matched = []
+        for (const { data, score } of candidates.values()) {
+          const title = String(data.meta?.title ?? '').replace(/\s+/g, '').toLowerCase()
+          const body = String(data.content ?? '').replace(/\s+/g, '').toLowerCase()
+          const haystack = `${title}${body}`
+          if (!normalizedTerms.every((term) => haystack.includes(term))) continue
+          const titleHit = normalizedTerms.every((term) => title.includes(term))
+          const url = String(data.url)
+          // Articles answer a question better than an index page; keep tag
+          // and topic pages below them unless the title itself matches.
+          const kindBoost = url.includes('/posts/')
+            ? 20000
+            : url.includes('/health')
+              ? 15000
+              : url.includes('/topics/')
+                ? 3000
+                : 0
+          matched.push({ data, rank: (titleHit ? 100000 : 0) + kindBoost + score })
+        }
+        matched.sort((left, right) => right.rank - left.rank)
+        total = matched.length
+        items = matched.slice(0, MAX_RESULTS).map((entry) => entry.data)
+        highlightTerm = terms[0]
+      } else {
+        const search = await api.search(query)
+        if (currentToken !== searchToken) return
+        total = search.results.length
+        items = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()))
+      }
+
       if (currentToken !== searchToken) return
 
-      if (!search.results.length) {
+      if (!items.length) {
         renderEmpty('没有找到结果。')
         return
       }
 
-      const data = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()))
-      if (currentToken !== searchToken) return
+      const excerptFor = (item) => {
+        if (!highlightTerm) return item.excerpt
+        const content = String(item.content ?? '')
+        const idx = content.indexOf(highlightTerm)
+        if (idx < 0) return escapeHtml(content.slice(0, 150)) + '…'
+        const start = Math.max(0, idx - 48)
+        const end = Math.min(content.length, idx + highlightTerm.length + 96)
+        return `${start > 0 ? '…' : ''}${escapeHtml(content.slice(start, idx))}<mark>${escapeHtml(content.slice(idx, idx + highlightTerm.length))}</mark>${escapeHtml(content.slice(idx + highlightTerm.length, end))}${end < content.length ? '…' : ''}`
+      }
 
-      status.textContent =
-        search.results.length > data.length
-          ? `找到 ${search.results.length} 条结果，显示前 ${data.length} 条。`
-          : `找到 ${data.length} 条结果。`
-      results.innerHTML = data
+      status.textContent = total > items.length ? `找到 ${total} 条结果，显示前 ${items.length} 条。` : `找到 ${items.length} 条结果。`
+      results.innerHTML = items
         .map(
           (item) => `
             <article class="search-result">
               <a href="${item.url}" class="search-result__link">
                 <h2 class="search-result__title">${escapeHtml(item.meta?.title || item.url)}</h2>
-                <p class="search-result__excerpt">${item.excerpt}</p>
+                <p class="search-result__excerpt">${excerptFor(item)}</p>
                 <div class="search-result__meta">
                   <span>${escapeHtml(item.url)}</span>
                 </div>

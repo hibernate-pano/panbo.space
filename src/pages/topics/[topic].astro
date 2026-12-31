@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PostCard from '../../components/PostCard.astro'
 import { getTopicMap, getTopicBySlug } from '../../lib/posts'
+import { getSeriesDefByName } from '../../lib/series'
 import { toTopicSlug } from '../../lib/slug'
 
 export const getStaticPaths = async () => {
@@ -16,6 +17,8 @@ const topicPage = await getTopicBySlug(Astro.params.topic ?? '')
 if (!topicPage) {
   throw new Error(`Unknown topic: ${Astro.params.topic}`)
 }
+
+const seriesDef = getSeriesDefByName(topicPage.topic)
 ---
 
 <BaseLayout
@@ -29,6 +32,15 @@ if (!topicPage) {
       <p class="eyebrow">Topic · 主题</p>
       <h1>{topicPage.topic}</h1>
       <p>{topicPage.posts.length} 篇文章，像一份单独的主题档案，按最近更新时间倒序整理。</p>
+      {seriesDef && (
+        <p class="topic-series-banner">
+          这个主题有配套的专题导览页：
+          <a class="btn btn--primary" href={seriesDef.href}>
+            进入专题页
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </p>
+      )}
     </header>
 
     <div class="post-list">

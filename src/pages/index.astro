@@ -13,12 +13,18 @@ import {
   trackLabels,
   type TrackKey,
 } from '../lib/posts'
+import { getAllSeries } from '../lib/series'
 
 const allPosts = await getAllPosts()
 const latestPosts = await getLatestPosts(9)
 const topicMap = await getTopicMap()
 const projectStats = getProjectStats()
 const featured = featuredProjects()
+const seriesList = await getAllSeries()
+const leadSeries = seriesList[0]
+const leadSeriesMinutes = leadSeries
+  ? leadSeries.chapters.reduce((sum, chapter) => sum + chapter.minutes, 0)
+  : 0
 
 const countByTrack = (key: TrackKey) => allPosts.filter((post) => post.data.track === key).length
 
@@ -177,6 +183,44 @@ const columns = [
       ))}
     </div>
   </section>
+
+  {leadSeries && (
+    <section class="sec sec--ruled wrap series-feature" aria-labelledby="series-feature-title">
+      <div class="series-feature__intro">
+        <p class="eyebrow">{leadSeries.def.eyebrow}</p>
+        <h2 class="series-feature__title" id="series-feature-title">运动与健康，<br />是一条双向的路。</h2>
+        <p class="series-feature__lead">
+          围绕 2 型糖尿病的原因、发展与治疗，把机制、药物、缓解和运动放进同一条阅读路径——
+          看懂身体里发生了什么，也知道从哪里开始行动。
+        </p>
+        <div class="series-feature__cta">
+          <a class="btn btn--primary" href={leadSeries.def.href}>
+            进入专题
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+          <span class="series-feature__meta">
+            {leadSeries.chapters.length} 篇长文 · 约 {leadSeriesMinutes} 分钟 · 含健康工具箱
+          </span>
+        </div>
+      </div>
+
+      <ol class="series-feature__list">
+        {leadSeries.chapters.map((chapter, i) => (
+          <li>
+            <a class="series-feature__item" href={chapter.href}>
+              <span class="series-feature__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="series-feature__body">
+                <span class="series-feature__part">{chapter.part}</span>
+                <span class="series-feature__name">{chapter.post.data.title}</span>
+              </span>
+              <span class="series-feature__time">{chapter.minutes} 分钟</span>
+              <span class="series-feature__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
 
   <section class="band">
     <div class="band__inner wrap">

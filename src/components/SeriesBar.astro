@@ -1,0 +1,24 @@
+---
+import type { SeriesChapter, SeriesDef } from '../lib/series'
+
+type Props = {
+  def: SeriesDef
+  chapters: SeriesChapter[]
+  index: number
+}
+
+const { def, chapters, index } = Astro.props as Props
+const current = chapters[index]
+---
+
+<nav class="series-bar" aria-label={`专题 ${def.name}`}>
+  <a class="series-bar__name" href={def.href}>
+    <span class="series-bar__mark" aria-hidden="true"></span>
+    专题 · {def.name}
+  </a>
+  <span class="series-bar__progress">
+    第 {index + 1} / {chapters.length} 篇
+    {current && <span class="series-bar__part">· {current.part}</span>}
+  </span>
+  <a class="series-bar__all" href={def.href}>专题首页 →</a>
+</nav>

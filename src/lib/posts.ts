@@ -37,7 +37,10 @@ const stripMarkdown = (input: string): string =>
     .replace(/`[^`]+`/g, ' ')
     .replace(/!\[[^\]]*]\([^)]+\)/g, ' ')
     .replace(/\[([^\]]+)]\([^)]+\)/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
+    // Only strip real HTML tags — a bare `< 7.0%` or `> 10%` in prose is a
+    // comparison, not markup, and swallowing it between `<` and `>` was
+    // undercounting long clinical articles.
+    .replace(/<\/?[a-zA-Z][^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 
