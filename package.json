@@ -6,11 +6,12 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "pnpm run route:sync && astro build && pagefind --site dist",
+    "build": "pnpm run content:clean && pnpm run route:sync && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
     "content:migrate": "node scripts/migrate-content.mjs",
-    "route:sync": "node scripts/generate-route-manifest.mjs"
+    "route:sync": "node scripts/generate-route-manifest.mjs",
+    "content:clean": "node scripts/clear-content-cache.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.2",
