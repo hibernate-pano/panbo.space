@@ -41,6 +41,10 @@ export const readingScales: Record<ReadingKey, ReadingScale> = {
       { value: 'sm', label: '窄', css: '680px' },
       { value: 'md', label: '标准', css: '840px' },
       { value: 'lg', label: '宽', css: '1040px' },
+      // `full` lets the column fill the page container; the reading rail
+      // folds into the inline outline under the headline so the text gets
+      // genuinely wider than the 宽 step.
+      { value: 'full', label: '全宽', css: '100%' },
     ],
   },
   lineHeight: {

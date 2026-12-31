@@ -109,6 +109,7 @@ const frameCodeBlock = (node) => {
   if (!language || language === 'mermaid') return
 
   const label = language === 'plaintext' || language === 'text' ? 'text' : language
+  const lineCount = textOf(node).replace(/\n+$/, '').split('\n').length
 
   return {
     type: 'element',
@@ -123,8 +124,21 @@ const frameCodeBlock = (node) => {
           {
             type: 'element',
             tagName: 'span',
-            properties: { className: ['code-block__lang'] },
-            children: [{ type: 'text', value: label }],
+            properties: { className: ['code-block__info'] },
+            children: [
+              {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['code-block__lang'] },
+                children: [{ type: 'text', value: label }],
+              },
+              {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['code-block__lines'] },
+                children: [{ type: 'text', value: `${lineCount} 行` }],
+              },
+            ],
           },
         ],
       },

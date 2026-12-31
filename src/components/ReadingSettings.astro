@@ -91,6 +91,9 @@ import { readingScales, readingKeys } from '../lib/reading'
       if (!option) continue
       root.style.setProperty(scale.cssVar, option.css)
     }
+    // Layout-level state the CSS variables alone cannot express (the full
+    // measure changes the post grid, not just a width).
+    root.dataset.measure = state.measure
   }
 
   const syncPanel = (state: Record<ReadingKey, string>) => {

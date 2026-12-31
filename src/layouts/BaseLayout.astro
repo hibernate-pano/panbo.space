@@ -88,6 +88,9 @@ const themeBoot = `
         const option = scale.options.find((entry) => entry.value === (stored && stored[key]));
         if (option) document.documentElement.style.setProperty(scale.cssVar, option.css);
       }
+      const defaults = JSON.parse(document.documentElement.dataset.readingDefaults || '{}');
+      const measure = (stored && stored.measure) || (defaults && defaults.measure) || 'md';
+      document.documentElement.dataset.measure = measure;
     } catch {}
   })();
 `
@@ -294,6 +297,9 @@ const runtimeScript = `
       window.location.href = '/search';
     };
 
+    const COPY_ICON = '<svg class="code-copy__icon code-copy__icon--copy" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
+    const CHECK_ICON = '<svg class="code-copy__icon code-copy__icon--check" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>';
+
     const setupCodeCopy = () => {
       document.querySelectorAll('.prose pre').forEach((pre) => {
         if (pre.dataset.copyReady) return
@@ -305,21 +311,24 @@ const runtimeScript = `
         const button = document.createElement('button')
         button.type = 'button'
         button.className = 'code-copy'
-        button.textContent = '复制'
-        button.setAttribute('aria-label', 'Copy code to clipboard')
+        button.innerHTML = COPY_ICON + CHECK_ICON + '<span class="code-copy__label">复制</span>'
+        button.setAttribute('aria-label', '复制代码')
+        button.setAttribute('title', '复制代码')
+        button.setAttribute('aria-live', 'polite')
 
         // The head strip does not scroll with the code, so the action stays
         // put on the widest reference blocks.
         const head = pre.closest('.code-block')?.querySelector('.code-block__head')
         ;(head ?? pre).append(button)
 
-        // A block wider than its column gets a mark in the head, because a
-        // clipped line on a phone otherwise looks like lost text.
+        // A block wider than its column gets a mark in the head and a fade on
+        // its right edge, because a clipped line on a phone otherwise looks
+        // like lost text. Both go away once the reader has scrolled to the end.
         const block = pre.closest('.code-block')
         if (block && head) {
           const hint = document.createElement('span')
           hint.className = 'code-block__hint'
-          hint.textContent = '↔'
+          hint.textContent = '↔ 可横向滚动'
           hint.setAttribute('aria-hidden', 'true')
 
           const actions = document.createElement('span')
@@ -328,10 +337,28 @@ const runtimeScript = `
           actions.append(hint, button)
 
           const syncOverflow = () => {
-            block.classList.toggle('is-overflowing', pre.scrollWidth > pre.clientWidth + 1)
+            const overflowing = pre.scrollWidth > pre.clientWidth + 1
+            const atEnd = pre.scrollLeft + pre.clientWidth >= pre.scrollWidth - 2
+            block.classList.toggle('is-overflowing', overflowing)
+            block.classList.toggle('is-scrolled-end', overflowing && atEnd && pre.scrollLeft > 0)
           }
           syncOverflow()
+          pre.addEventListener('scroll', syncOverflow, { passive: true })
           window.addEventListener('resize', syncOverflow, { passive: true })
+          if ('ResizeObserver' in window) new ResizeObserver(syncOverflow).observe(pre)
+        }
+
+        const label = button.querySelector('.code-copy__label')
+        let resetTimer = 0
+        const showResult = (text, ok) => {
+          if (label) label.textContent = text
+          button.classList.toggle('is-copied', ok)
+          button.classList.toggle('is-failed', !ok)
+          window.clearTimeout(resetTimer)
+          resetTimer = window.setTimeout(() => {
+            if (label) label.textContent = '复制'
+            button.classList.remove('is-copied', 'is-failed')
+          }, 1600)
         }
 
         button.addEventListener('click', async () => {
@@ -356,12 +383,7 @@ const runtimeScript = `
             textarea.remove()
           }
 
-          button.textContent = ok ? '已复制' : '复制'
-          button.classList.toggle('is-copied', ok)
-          window.setTimeout(() => {
-            button.textContent = '复制'
-            button.classList.remove('is-copied')
-          }, 1500)
+          showResult(ok ? '已复制' : '复制失败', ok)
         })
       })
     };

@@ -73,6 +73,13 @@
   --red-ink: #0d1117;
   --red-wash: #f0604f1f;
 
+  /* The blueprint blue is inherited from the light sheet; lift it so links,
+     annotations and code-block labels keep their contrast on the dark
+     ground. */
+  --blue: #7a9cd8;
+  --blue-hover: #93b1e4;
+  --blue-wash: #7a9cd81a;
+
   --live: #4f9d6a;
 
   /* --- inverted band --- */

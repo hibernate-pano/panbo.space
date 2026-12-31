@@ -1607,10 +1607,12 @@ button {
   margin-top: calc(2.3em * var(--reading-para-gap));
   margin-bottom: calc(0.8em * var(--reading-para-gap));
   padding-top: 0.9em;
-  font-size: 1.42rem;
+  /* Headings step from the reading size, not the root, so a reader on
+     「大」 or 「特大」 keeps the same hierarchy between body and heading. */
+  font-size: 1.36em;
   font-weight: 700;
   letter-spacing: 0.015em;
-  line-height: 1.45;
+  line-height: 1.42;
 }
 
 /* The hairline is what separates one argument from the next. It reaches the
@@ -1639,7 +1641,7 @@ button {
 .prose h3 {
   margin-top: calc(1.9em * var(--reading-para-gap));
   margin-bottom: calc(0.6em * var(--reading-para-gap));
-  font-size: 1.16rem;
+  font-size: 1.13em;
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.55;
@@ -1648,7 +1650,7 @@ button {
 .prose h4 {
   margin-top: calc(1.6em * var(--reading-para-gap));
   margin-bottom: calc(0.5em * var(--reading-para-gap));
-  font-size: 1.02rem;
+  font-size: 1em;
   font-weight: 600;
   line-height: 1.6;
 }
@@ -1681,7 +1683,7 @@ button {
 /* --- lists --- */
 .prose ul,
 .prose ol {
-  padding-left: 1.45em;
+  padding-left: 1.55em;
   color: var(--ink-2);
 }
 
@@ -1690,7 +1692,7 @@ button {
 }
 
 .prose li::marker {
-  color: var(--ink-4);
+  color: var(--ink-3);
   font-family: var(--latin);
 }
 
@@ -1709,7 +1711,7 @@ button {
 .prose blockquote {
   position: relative;
   margin-inline: 0;
-  padding: 0.7em 1.1em 0.7em 1.25em;
+  padding: 0.9em 1.3em 0.9em 1.4em;
   border-left: 2px solid var(--blue);
   background: var(--blue-wash);
   color: var(--ink-2);
@@ -1741,11 +1743,11 @@ button {
 /* Inline code sits in the line, so it is marked with a rule rather than a
    filled chip: a background block breaks the paragraph into pieces. */
 .prose code {
-  padding: 0.1em 0.3em;
+  padding: 0.12em 0.34em;
   font-family: var(--mono);
-  font-size: 0.82em;
+  font-size: 0.84em;
   background: none;
-  border: 1px solid var(--rule);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: 0;
   color: var(--ink);
 }
@@ -1756,22 +1758,28 @@ button {
   overflow-x: auto;
   font-family: var(--mono);
   /* Scales with the reader's font size, unlike a fixed rem. */
-  font-size: 0.82em;
-  line-height: 1.75;
+  font-size: 0.84em;
+  line-height: 1.78;
   background: var(--paper-2);
   border: 1px solid var(--rule);
   border-radius: 0;
   color: var(--ink);
   text-align: left;
+  tab-size: 2;
 }
 
-/* The proof-sheet frame: a hairline head strip carrying the fence language
-   and the copy action, then the scrolling block. The strip lives outside the
-   scroll container, so a long line scrolls under nothing. */
+/* The proof-sheet frame: a hairline head strip carrying the fence language,
+   line count and the copy action, then the scrolling block. The strip lives
+   outside the scroll container, so a long line scrolls under nothing. */
 .code-block {
-  margin-block: calc(1.4em * var(--reading-para-gap));
+  margin-block: calc(1.5em * var(--reading-para-gap));
   background: var(--paper-2);
   border: 1px solid var(--rule);
+  transition: border-color var(--fast) var(--ease);
+}
+
+.code-block:hover {
+  border-color: color-mix(in srgb, var(--ink) 24%, transparent);
 }
 
 .code-block__head {
@@ -1779,32 +1787,64 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 30px;
-  padding: 3px 10px 3px 14px;
+  min-height: 34px;
+  padding: 4px 8px 4px 14px;
+  background: var(--paper-raised);
   border-bottom: 1px solid var(--rule);
 }
 
+.code-block__info {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
 .code-block__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--mono);
   font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   color: var(--blue);
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The square tick is the same section mark the rest of the sheet uses. */
+.code-block__lang::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+
+.code-block__lines {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  white-space: nowrap;
 }
 
 .code-block__actions {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  flex: none;
 }
 
 /* Only shown when the block really scrolls. */
 .code-block__hint {
   display: none;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1;
+  letter-spacing: 0.02em;
   color: var(--blue);
+  white-space: nowrap;
 }
 
 .code-block.is-overflowing .code-block__hint {
@@ -1816,10 +1856,37 @@ button {
   padding: 16px 20px 18px;
   background: none;
   border: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-4) transparent;
 }
 
-/* The Shiki config wraps long lines, which is right for prose but destroys
-   box drawings and ASCII diagrams. Let them scroll instead. */
+/* A thin, always-visible scrollbar, so a sideways-scrolling block reads as
+   scrollable even on a trackpad that hides overlay scrollbars. */
+.code-block > pre::-webkit-scrollbar {
+  height: 8px;
+}
+
+.code-block > pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-block > pre::-webkit-scrollbar-thumb {
+  background: var(--ink-4);
+}
+
+.code-block > pre::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3);
+}
+
+/* While there is more code to the right, the last few pixels fade into the
+   paper. The fade disappears once the reader reaches the end. */
+.code-block.is-overflowing:not(.is-scrolled-end) > pre {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+
+/* Shiki wraps long lines, which is right for prose but destroys box
+   drawings and ASCII diagrams. Let them scroll instead. */
 .prose pre,
 .prose pre code {
   white-space: pre;
@@ -1833,6 +1900,31 @@ button {
   background: none;
   border: 0;
   border-radius: 0;
+}
+
+/* Proof-sheet line numbers: a faint gutter with a hairline rule, only on
+   blocks long enough to need one (six lines or more). Drawn with a CSS
+   counter so the copy action never picks the numbers up. Text and diagram
+   blocks stay unnumbered. */
+.code-block:not([data-language='text']) > pre code:has(.line:nth-child(6)) {
+  counter-reset: code-line;
+}
+
+.code-block:not([data-language='text']) > pre code:has(.line:nth-child(6)) .line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  display: inline-block;
+  width: 2.2em;
+  margin-right: 1.1em;
+  padding-right: 0.7em;
+  border-right: 1px solid var(--rule);
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-4);
+  text-align: right;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
 }
 
 /* --- media --- */
@@ -1870,6 +1962,8 @@ button {
   overscroll-behavior-x: contain;
   border: 1px solid var(--rule);
   border-radius: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-4) transparent;
   /* A soft edge on the right tells the reader there is more to the right. */
   background:
     linear-gradient(to right, var(--paper) 30%, transparent) left / 32px 100% no-repeat,
@@ -1879,19 +1973,31 @@ button {
   background-attachment: local, local, scroll, scroll;
 }
 
+.table-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  background: var(--ink-4);
+}
+
 .prose table {
   width: max-content;
   min-width: 100%;
   border-collapse: collapse;
   font-family: var(--sans);
-  font-size: 13.5px;
+  font-size: 0.84em;
   line-height: 1.7;
   text-align: left;
 }
 
 .prose th,
 .prose td {
-  padding: 9px 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--rule);
   text-align: left;
   vertical-align: top;
@@ -1900,10 +2006,25 @@ button {
 .prose th {
   font-family: var(--serif);
   font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--ink);
   background: var(--paper-2);
   border-bottom-color: var(--rule-strong);
   white-space: nowrap;
+}
+
+/* Scanning a wide reference table across a row is easier when the row
+   answers back under the pointer. */
+.prose tbody tr {
+  transition: background var(--fast) var(--ease);
+}
+
+.prose tbody tr:hover td {
+  background: var(--blue-wash);
+}
+
+.prose tbody td:first-child {
+  color: var(--ink);
 }
 
 .prose tbody tr:last-child td {
@@ -1933,17 +2054,31 @@ button {
 }
 
 .code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   flex: none;
-  padding: 2px 8px;
+  padding: 3px 9px;
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
   background: none;
   border: 1px solid var(--rule);
   border-radius: 0;
   transition: color var(--fast) var(--ease), background var(--fast) var(--ease),
     border-color var(--fast) var(--ease);
+}
+
+.code-copy__icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.code-copy__icon--check {
+  display: none;
 }
 
 .code-copy:hover {
@@ -1955,6 +2090,20 @@ button {
 .code-copy.is-copied {
   color: var(--blue);
   border-color: color-mix(in srgb, var(--blue) 45%, transparent);
+  background: var(--blue-wash);
+}
+
+.code-copy.is-copied .code-copy__icon--copy {
+  display: none;
+}
+
+.code-copy.is-copied .code-copy__icon--check {
+  display: inline-block;
+}
+
+.code-copy.is-failed {
+  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
 }
 
 /* ============================================================
@@ -1984,14 +2133,31 @@ button {
 /* The column is exactly the reading measure and the rail sits right next
    to it; the pair then centres as one composition. Letting the column
    stretch instead would leave a band of dead space between the article
-   and its outline. */
+   and its outline. The column never grows past the page container minus the
+   rail and the gap, or the 宽 step would clip at the right edge. */
 .post-layout--with-toc {
-  grid-template-columns: minmax(0, var(--reading-width)) 260px;
+  grid-template-columns: minmax(0, min(var(--reading-width), calc(100% - 308px))) 260px;
   justify-content: center;
 }
 
 .post-column {
   min-width: 0;
+}
+
+/* 全宽: the sticky rail would eat 308px of a page container that is only
+   1440px wide, leaving the column narrower than 宽. Fold the outline into
+   the inline list under the headline instead, so the article spans the
+   whole container and code blocks, tables and figures stretch with it. */
+:root[data-measure='full'] .post-layout--with-toc {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-measure='full'] .post-sidebar {
+  display: none;
+}
+
+:root[data-measure='full'] .post-header__toc {
+  display: block;
 }
 
 .post-header {
@@ -2077,7 +2243,7 @@ button {
   top: calc(100% + 10px);
   right: 0;
   z-index: 60;
-  width: 258px;
+  width: 280px;
   padding: 16px;
   background: var(--paper-raised);
   border: 1px solid var(--rule-strong);
@@ -2119,7 +2285,7 @@ button {
 }
 
 .reading-settings__option {
-  padding: 4px 9px;
+  padding: 4px 10px;
   font-size: 12px;
   color: var(--ink-3);
   border-radius: 0;
@@ -2153,6 +2319,24 @@ button {
 .reading-settings__reset:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* On a phone the byline wraps and the settings button sits at the left of
+   the tool row; right-aligning the panel to the button alone would push its
+   left edge off screen. Anchor it to the full byline instead. */
+@media (max-width: 640px) {
+  .post-header__byline {
+    position: relative;
+  }
+
+  .reading-settings {
+    position: static;
+  }
+
+  .reading-settings__panel {
+    right: 0;
+    width: min(280px, calc(100vw - 32px));
+  }
 }
 
 .badge-pill {
@@ -3189,17 +3373,25 @@ button {
 }
 
 .mermaid-block {
-  margin: 2em 0;
-  padding: 26px;
+  margin: calc(1.5em * var(--reading-para-gap)) 0;
+  padding: 26px 20px;
   overflow-x: auto;
   background: var(--paper-2);
   border: 1px solid var(--rule);
   border-radius: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-4) transparent;
+}
+
+.mermaid-block .mermaid {
+  width: 100%;
 }
 
 .mermaid-block .mermaid svg {
+  display: block;
   max-width: 100%;
   height: auto;
+  margin-inline: auto;
 }
 
 /* Mermaid's own shapes: square corners everywhere, and the label chips on
