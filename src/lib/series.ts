@@ -28,6 +28,7 @@ export const seriesRegistry: Record<string, SeriesDef> = {
       '缓解与长期维持': '缓解它',
       '2型糖尿病的运动处方': '动起来',
       '运动与健康相互促进': '双向路',
+      '血糖指标怎么看': '看懂它',
     },
   },
 }
